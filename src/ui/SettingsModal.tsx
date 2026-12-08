@@ -14,6 +14,8 @@ import { useGameStore } from '../store/gameStore';
 
 export function SettingsModal() {
   const profile = useGameStore((s) => s.profile);
+  const youtubeSongActive = useGameStore((s) => s.youtubeSongActive);
+  const toggleYoutubeSong = useGameStore((s) => s.toggleYoutubeSong);
   const closeModal = useGameStore((s) => s.closeModal);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const updateProfileIdentity = useGameStore((s) => s.updateProfileIdentity);
@@ -55,13 +57,19 @@ export function SettingsModal() {
 
             {[
               {
+                label: 'Lagu Rasmi Alicafé (YouTube — Kuasa Kau, Kaw!)',
+                icon: <Music className="w-4 h-4 text-red-400" />,
+                value: youtubeSongActive,
+                onToggle: toggleYoutubeSong,
+              },
+              {
                 label: 'Kesan Bunyi (SFX & PSSSHHH!)',
                 icon: <Volume2 className="w-4 h-4 text-amber-400" />,
                 value: profile.settings.sfxEnabled,
                 onToggle: () => updateSettings({ sfxEnabled: !profile.settings.sfxEnabled }),
               },
               {
-                label: 'Muzik Synth-Gamelan',
+                label: 'Muzik Synth-Gamelan (Mod Luar Talian)',
                 icon: <Music className="w-4 h-4 text-amber-400" />,
                 value: profile.settings.musicEnabled,
                 onToggle: () => updateSettings({ musicEnabled: !profile.settings.musicEnabled }),

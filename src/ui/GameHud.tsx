@@ -15,14 +15,21 @@ import {
   ChevronUp,
   ChevronDown,
   SkipForward,
+  Music2,
+  MapPin,
 } from 'lucide-react';
 import { TUTORIAL_STEPS } from '../data/catalog';
+import { getZoneById } from '../data/malaysiaZones';
 import { useGameStore } from '../store/gameStore';
 import { PACKSHOT_URLS } from '../game/assets/PackshotModels';
-import { playerActions } from '../game/GameEngine3D';
+import { playerActions } from '../game/playerActions';
 
 export function GameHud() {
   const screen = useGameStore((s) => s.screen);
+  const gameMode = useGameStore((s) => s.gameMode);
+  const activeZoneId = useGameStore((s) => s.activeZoneId);
+  const youtubeSongActive = useGameStore((s) => s.youtubeSongActive);
+  const toggleYoutubeSong = useGameStore((s) => s.toggleYoutubeSong);
   const hearts = useGameStore((s) => s.hearts);
   const maxHearts = useGameStore((s) => s.maxHearts);
   const distanceM = useGameStore((s) => s.distanceM);
@@ -40,6 +47,7 @@ export function GameHud() {
   const equippedKuasa = useGameStore((s) => s.profile.equipped.kuasa);
   const liveFps = useGameStore((s) => s.liveFps);
   const showFpsCounter = useGameStore((s) => s.profile.settings.showFpsCounter);
+  const activeZone = getZoneById(activeZoneId);
 
   const pauseRun = useGameStore((s) => s.pauseRun);
   const resumeRun = useGameStore((s) => s.resumeRun);
@@ -103,14 +111,27 @@ export function GameHud() {
             </div>
           </div>
 
-          {/* Right: Run Sachets + Pause */}
+          {/* Right: Run Sachets + Official Song Toggle + Pause */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="glass-hud rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5">
-              <img src={PACKSHOT_URLS.sachet} alt="Sachet" className="h-3.5 w-7 object-contain" />
+            <div className="glass-hud rounded-2xl px-2 py-1.5 flex items-center gap-1.5">
+              <img src={PACKSHOT_URLS.sachet} alt="Sachet" className="h-3.5 w-6 object-contain" />
               <span className="font-display text-xs sm:text-sm font-bold text-amber-300">
                 {runSachets}
               </span>
             </div>
+            <button
+              id="btn-hud-song"
+              onClick={toggleYoutubeSong}
+              aria-label="Lagu Rasmi Alicafé (YouTube)"
+              title="Lagu Rasmi Alicafé — Kuasa Kau, Kaw!"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center border transition cursor-pointer ${
+                youtubeSongActive
+                  ? 'bg-red-600/90 border-amber-300 text-white'
+                  : 'glass-hud text-amber-200 hover:text-amber-300'
+              }`}
+            >
+              <Music2 className="w-4 h-4" />
+            </button>
             <button
               id="btn-pause"
               onClick={pauseRun}
@@ -122,10 +143,20 @@ export function GameHud() {
           </div>
         </div>
 
-        {/* ROW 2: Awakening Meter + Active Buff Pills (Strictly below Top HUD) */}
-        <div className="flex items-center justify-between gap-2 max-w-2xl mx-auto">
-          <div className="flex-1 glass-hud rounded-full px-2.5 py-1 flex items-center gap-2">
-            <span className="text-[9px] font-bold uppercase tracking-wider text-purple-300 shrink-0">
+        {/* ROW 2: Malaysian Location + Awakening Meter + Live FPS + Active Buff Pills */}
+        <div className="flex items-center justify-between gap-1.5 max-w-2xl mx-auto">
+          <div className="glass-hud rounded-full px-2 py-1 flex items-center gap-1 shrink-0">
+            <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
+            <span className="text-[9px] font-bold text-amber-200 max-w-[82px] sm:max-w-[140px] truncate">
+              {activeZone.shortName}
+            </span>
+            <span className="text-[8px] font-black px-1 rounded bg-white/10 text-slate-300 uppercase">
+              {gameMode}
+            </span>
+          </div>
+
+          <div className="flex-1 glass-hud rounded-full px-2.5 py-1 flex items-center gap-1.5 min-w-0">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-purple-300 shrink-0 hidden sm:inline">
               {awakePercent >= 65 ? 'TENAGA EMAS' : 'KABUT LESU'}
             </span>
             <div className="flex-1 h-1.5 rounded-full bg-purple-950/90 overflow-hidden">

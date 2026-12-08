@@ -1,27 +1,24 @@
-# Alicafé: Tenaga Lagenda 3D (Neo-Malaysia Edition)
+# Alicafé: Tenaga Lagenda (3D Neo-Malaysia & 2D Komik Neo-Batik Mobile PWA)
 
-Mobile-first, zero-download **3D futuristic-heritage endless runner & action web game** starring **Datuk Remy Ishak** for Power Root Marketing Sdn Bhd (**Alicafé**).
+Mobile-first, zero-download **3D & 2D endless runner + action web app** starring **Datuk Remy Ishak** for Power Root Marketing Sdn Bhd (**Alicafé**).
 
-## Tech Stack
-- **Frontend:** React 18 + TypeScript + Vite + Tailwind CSS v4 + Zustand
-- **3D Engine:** Three.js + React Three Fiber (`@react-three/fiber`) + Drei (`@react-three/drei`)
-- **Audio:** Procedural Web Audio API (SFX + `"PSSSHHH!!"` Can Crack + Dynamic Synth-Gamelan)
-- **PWA:** `vite-plugin-pwa` (Add to Home Screen ready)
-- **Backend Ready:** LocalStorage persistence layer cleanly abstracted in `src/services/backendService.ts` + production PostgreSQL schema in `supabase/migrations/001_initial_schema.sql`.
+- **Play Live on Phone (iPhone & Android PWA):** https://aimansufian98.github.io/alicafe-tenaga-lagenda-3d/
+- **Direct 2D Komik Mode Link (60 FPS):** https://aimansufian98.github.io/alicafe-tenaga-lagenda-3d/?mode=2d
+- **Direct 3D Mode Link:** https://aimansufian98.github.io/alicafe-tenaga-lagenda-3d/?mode=3d
 
-## Official Alicafé 3D Packshots (`public/assets/packshots/`)
-- `alicafe-sachet.png` — 3D curved/pillowed spinning foil-pouch currency with amber rim glow & magnetic pull trail.
-- `alicafe-pack-18s.png` — 3D stand-up pouch pickup surrounded by rotating golden holographic shield rings (Restores full Hearts + 360° Sachet Magnet).
-- `alicafe-can-250ml.png` — 3D brushed-aluminum cylinder can with pull-tab lid & golden lightning arcs (triggers **10s Legend Mode** with slow-mo crack + 2x score, and powers the giant **Tin Gergasi** Kuasa Lagenda ultimate).
-- `alicafe-logo.png` — Featured on Title Screen, in-game HUD, Store header, and downloadable 3D Legend Card.
-- `remy-kv.png` *(Optional)* — Automatically detected via Vite `import.meta.glob` when placed in `public/assets/packshots/remy-kv.png` (gracefully falls back with zero console errors when absent).
+## Two Distinct Playable Editions (1-Tap Switcher)
+1. **MOD 3D — Neo-Malaysia Edition** (`Three.js` + `React Three Fiber` + `InstancedMesh` + Adaptive DPR Guardian for ≥30–60 FPS on phones).
+2. **MOD 2D KOMIK — Neo-Batik Street-Arcade Edition** (High-DPI HTML5 2D Canvas locked at **60 FPS** with bold ink outlines, halftone comic skies, parallax Malaysian landmarks, comic speedlines, and pop-art `"PSSSHHH!!"` / `"SEGAR!!"` SFX).
 
-## Controls
-- **Mobile:** Swipe Left/Right (lanes), Swipe Up (jump), Swipe Down (duck/slide), Tap Right / `TUMBUK` button (punch), Tap `KUASA` bar when 100% full (Ultimate), plus optional ergonomic thumb buttons.
-- **Desktop:** `A/D` or `←/→` (lanes), `Space` / `W` / `↑` (jump), `S` / `↓` (duck), `J` (punch), `S+J` (low punch), `K` (Kuasa Ultimate), `P` (pause), `ESC` (skip tutorial / close modal).
+## 4 Authentic Malaysian Locations (Applied to BOTH 2D & 3D)
+1. **Kampung Baru & KLCC (Kuala Lumpur):** Traditional Malay *rumah kampung* stilt houses, coconut palms, Petronas Twin Towers & Menara KL.
+2. **Pasar Malam Jalan Alor (KL & Melaka):** Red-gold striped night-market canopies, hanging tanglung lanterns, and Malaysian street-food stalls.
+3. **Jambatan Pulau Pinang (Pulau Pinang):** Cable-stayed Penang Bridge pylons, sweeping golden suspension cables, Straits of Malacca sea, and KOMTAR tower.
+4. **Jambatan Angkat & Pantai Timur (Terengganu & Kelantan):** Terengganu Drawbridge twin towers, giant glowing *Wau Bulan* kites, and South China Sea sunrise.
 
-## Running Locally
-```bash
-npm install
-npm run dev
-```
+## Official Alicafé Soundtrack (YouTube + Offline Fallback)
+- **Official YouTube Track:** *Alicafé — Kuasa Kau, Kaw! (Starring Datuk Remy Ishak)* (`https://www.youtube.com/watch?v=9KvCMaWAVrg`) playable inline in both 2D & 3D via the `LAGU ALICAFÉ` button.
+- **Offline Synth-Gamelan:** Built-in procedural Web Audio Malaysian Synth-Gamelan & `"PSSSHHH!!"` can-crack SFX for offline PWA play.
+
+## Official Alicafé Packshots (`public/assets/packshots/`)
+- `alicafe-sachet.png`, `alicafe-pack-18s.png`, `alicafe-can-250ml.png`, `alicafe-logo.png`, `remy-kv.png`.

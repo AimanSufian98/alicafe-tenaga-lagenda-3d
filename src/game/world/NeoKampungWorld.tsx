@@ -6,6 +6,7 @@ import { runtimeState } from '../runtimeState';
 import { useGameStore } from '../../store/gameStore';
 import { HAS_REMY_KV, REMY_KV_URL } from '../../utils/optionalKv';
 import { TextureErrorBoundary } from '../assets/PackshotModels';
+import { getZoneById } from '../../data/malaysiaZones';
 
 const ROAD_TILE_COUNT = 26;
 const ROAD_TILE_LEN = 6;
@@ -44,7 +45,9 @@ const _curHemi = new THREE.Color();
 export function NeoKampungWorld() {
   const { scene } = useThree();
   const screen = useGameStore((s) => s.screen);
+  const activeZoneId = useGameStore((s) => s.activeZoneId);
   const highQualityShadows = useGameStore((s) => s.profile.settings.highQualityShadows);
+  const zoneCfg = getZoneById(activeZoneId);
 
   // Dynamic lights
   const dirLightRef = useRef<THREE.DirectionalLight>(null);
@@ -52,6 +55,9 @@ export function NeoKampungWorld() {
   const fogRef = useRef<THREE.Fog>(null);
   const sunMeshRef = useRef<THREE.Mesh>(null);
   const sunMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const groundMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const houseBaseMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const houseRoofMatRef = useRef<THREE.MeshStandardMaterial>(null);
 
   // InstancedMesh refs — zero tiling seams!
   const roadRef = useRef<THREE.InstancedMesh>(null);
@@ -129,11 +135,34 @@ export function NeoKampungWorld() {
     smoothAwake.current = THREE.MathUtils.lerp(smoothAwake.current, targetAwake, dt * 2.8);
     const a = smoothAwake.current;
 
+    _goldBg.set(zoneCfg.skyAwakeTop);
+    _goldFog.set(zoneCfg.fogAwakeHex);
+    _goldNeon.set(zoneCfg.accentHex);
+
     _curBg.copy(_purpleBg).lerp(_goldBg, a);
     _curFog.copy(_purpleFog).lerp(_goldFog, a);
     _curNeon.copy(_purpleNeon).lerp(_goldNeon, a);
     _curSun.copy(_purpleSun).lerp(_goldSun, a);
     _curHemi.copy(_purpleHemi).lerp(_goldHemi, a);
+
+    if (groundMatRef.current) {
+      groundMatRef.current.color.set(zoneCfg.groundHex);
+    }
+    if (houseBaseMatRef.current && houseRoofMatRef.current) {
+      if (activeZoneId === 'pasar_malam') {
+        houseBaseMatRef.current.color.set('#3b1822');
+        houseRoofMatRef.current.color.set('#dc2626');
+      } else if (activeZoneId === 'jambatan_penang') {
+        houseBaseMatRef.current.color.set('#cbd5e1');
+        houseRoofMatRef.current.color.set('#0284c7');
+      } else if (activeZoneId === 'pantai_timur') {
+        houseBaseMatRef.current.color.set('#4a3423');
+        houseRoofMatRef.current.color.set('#b45309');
+      } else {
+        houseBaseMatRef.current.color.set('#42291c');
+        houseRoofMatRef.current.color.set('#7c2d12');
+      }
+    }
 
     scene.background = _curBg;
     if (fogRef.current) {
@@ -322,34 +351,117 @@ export function NeoKampungWorld() {
         shadow-camera-bottom={-18}
       />
 
-      {/* Distant Neo-Malaysia Golden Sunrise & Twin-Tower Silhouette */}
+      {/* Distant Authentic Malaysian Skyline Landmarks (Dynamic per Active Malaysian Zone!) */}
       <group position={[0, 0, -108]}>
         <mesh ref={sunMeshRef} position={[0, 18, -8]}>
           <circleGeometry args={[18, 36]} />
           <meshBasicMaterial ref={sunMatRef} color="#ffd37a" fog={false} />
         </mesh>
-        {/* Stylized Petronas Twin Towers silhouette on far horizon */}
-        <group position={[0, 11, 0]}>
-          <mesh position={[-5.2, 0, 0]}>
-            <cylinderGeometry args={[1.1, 1.9, 26, 8]} />
-            <meshBasicMaterial color="#1f1135" />
-          </mesh>
-          <mesh position={[5.2, 0, 0]}>
-            <cylinderGeometry args={[1.1, 1.9, 26, 8]} />
-            <meshBasicMaterial color="#1f1135" />
-          </mesh>
-          {/* Skybridge */}
-          <mesh position={[0, 2, 0]}>
-            <boxGeometry args={[9.8, 1.2, 1.2]} />
-            <meshBasicMaterial color="#fbbf24" />
-          </mesh>
-        </group>
+
+        {/* ZON 1: Petronas Twin Towers + Menara KL (Kuala Lumpur) */}
+        {activeZoneId === 'klcc_kg_baru' && (
+          <group position={[0, 11, 0]}>
+            <mesh position={[-5.2, 0, 0]}>
+              <cylinderGeometry args={[1.1, 1.9, 26, 8]} />
+              <meshBasicMaterial color="#1f1135" />
+            </mesh>
+            <mesh position={[-5.2, 16, 0]}>
+              <coneGeometry args={[1.1, 7, 8]} />
+              <meshBasicMaterial color="#fbbf24" />
+            </mesh>
+            <mesh position={[5.2, 0, 0]}>
+              <cylinderGeometry args={[1.1, 1.9, 26, 8]} />
+              <meshBasicMaterial color="#1f1135" />
+            </mesh>
+            <mesh position={[5.2, 16, 0]}>
+              <coneGeometry args={[1.1, 7, 8]} />
+              <meshBasicMaterial color="#fbbf24" />
+            </mesh>
+            <mesh position={[0, 2, 0]}>
+              <boxGeometry args={[9.8, 1.2, 1.2]} />
+              <meshBasicMaterial color="#fbbf24" />
+            </mesh>
+            {/* Menara KL (KL Tower) */}
+            <mesh position={[16.5, -1, 0]}>
+              <cylinderGeometry args={[0.6, 0.9, 22, 8]} />
+              <meshBasicMaterial color="#1f1135" />
+            </mesh>
+            <mesh position={[16.5, 10.5, 0]}>
+              <cylinderGeometry args={[2.3, 1.8, 2.8, 12]} />
+              <meshBasicMaterial color="#f59e0b" />
+            </mesh>
+          </group>
+        )}
+
+        {/* ZON 2: Pasar Malam Jalan Alor / Jonker Walk Red Lantern Skyline */}
+        {activeZoneId === 'pasar_malam' && (
+          <group position={[0, 8, 0]}>
+            {[-12, -6, 0, 6, 12].map((lx, idx) => (
+              <mesh key={idx} position={[lx, 6 + (idx % 2) * 2.5, 0]}>
+                <sphereGeometry args={[1.8, 12, 10]} />
+                <meshBasicMaterial color={idx % 2 === 0 ? '#ef4444' : '#fde047'} />
+              </mesh>
+            ))}
+            <mesh position={[0, -3, 2]}>
+              <boxGeometry args={[32, 10, 2]} />
+              <meshBasicMaterial color="#2a0c16" />
+            </mesh>
+          </group>
+        )}
+
+        {/* ZON 3: Jambatan Pulau Pinang (Penang Bridge) Pylons + KOMTAR */}
+        {activeZoneId === 'jambatan_penang' && (
+          <group position={[0, 10, 0]}>
+            {/* Iconic Twin Concrete Bridge Pylons */}
+            <mesh position={[-7, 1, 0]}>
+              <boxGeometry args={[2.2, 28, 2]} />
+              <meshBasicMaterial color="#e2e8f0" />
+            </mesh>
+            <mesh position={[7, 1, 0]}>
+              <boxGeometry args={[2.2, 28, 2]} />
+              <meshBasicMaterial color="#e2e8f0" />
+            </mesh>
+            <mesh position={[0, 9, 0]}>
+              <boxGeometry args={[16, 1.6, 1.6]} />
+              <meshBasicMaterial color="#38bdf8" />
+            </mesh>
+            {/* KOMTAR Tower on Penang Shore */}
+            <mesh position={[-19, 0, 2]}>
+              <cylinderGeometry args={[2.6, 2.6, 24, 12]} />
+              <meshBasicMaterial color="#1e293b" />
+            </mesh>
+          </group>
+        )}
+
+        {/* ZON 4: Jambatan Angkat Terengganu (Drawbridge) + Giant Wau Bulan */}
+        {activeZoneId === 'pantai_timur' && (
+          <group position={[0, 10, 0]}>
+            {/* Terengganu Drawbridge Twin Towers & Skybridge */}
+            <mesh position={[-8.5, 0, 0]}>
+              <boxGeometry args={[3.4, 24, 3]} />
+              <meshBasicMaterial color="#f8fafc" />
+            </mesh>
+            <mesh position={[8.5, 0, 0]}>
+              <boxGeometry args={[3.4, 24, 3]} />
+              <meshBasicMaterial color="#f8fafc" />
+            </mesh>
+            <mesh position={[0, 6.5, 0]}>
+              <boxGeometry args={[17, 2.8, 2.2]} />
+              <meshBasicMaterial color="#fbbf24" />
+            </mesh>
+            {/* Giant Glowing Wau Bulan Silhouette */}
+            <mesh position={[0, 15.5, 1]}>
+              <torusGeometry args={[4.5, 0.7, 8, 20, Math.PI]} />
+              <meshBasicMaterial color="#f59e0b" />
+            </mesh>
+          </group>
+        )}
       </group>
 
-      {/* Terraced Cyber-Paddy Fields Ground Plane */}
+      {/* Terraced Cyber-Paddy / Straits / Coastal Ground Plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.78, -50]} receiveShadow>
         <planeGeometry args={[220, 220]} />
-        <meshStandardMaterial color="#1c2a1d" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial ref={groundMatRef} color="#1c2a1d" roughness={0.85} metalness={0.08} />
       </mesh>
 
       {/* Instanced Road Boardwalk Slabs (Zero tiling seams) */}
@@ -370,14 +482,14 @@ export function NeoKampungWorld() {
         />
       </instancedMesh>
 
-      {/* Instanced Neo-Kampung Stilt Houses */}
+      {/* Instanced Malaysian Roadside Architecture (Stilt Houses / Pasar Malam Stalls / Heritage Shophouses) */}
       <instancedMesh ref={houseBaseRef} args={[undefined, undefined, houseMeta.length]} castShadow>
         <boxGeometry args={[3.8, 3.6, 4.4]} />
-        <meshStandardMaterial color="#42291c" roughness={0.78} metalness={0.1} />
+        <meshStandardMaterial ref={houseBaseMatRef} color="#42291c" roughness={0.78} metalness={0.1} />
       </instancedMesh>
       <instancedMesh ref={houseRoofRef} args={[undefined, undefined, houseMeta.length]} castShadow>
         <coneGeometry args={[3.4, 2.3, 4]} />
-        <meshStandardMaterial color="#7c2d12" roughness={0.65} metalness={0.18} />
+        <meshStandardMaterial ref={houseRoofMatRef} color="#7c2d12" roughness={0.65} metalness={0.18} />
       </instancedMesh>
       <instancedMesh ref={houseWinRef} args={[undefined, undefined, houseMeta.length]}>
         <boxGeometry args={[0.2, 1.15, 2.4]} />

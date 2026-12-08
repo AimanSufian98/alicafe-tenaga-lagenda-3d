@@ -15,6 +15,12 @@ import {
 } from '../services/backendService';
 import { soundEngine } from '../game/audio/soundEngine';
 import { resetRuntimeState, runtimeState, spawnShockwave } from '../game/runtimeState';
+import {
+  GameMode,
+  getActiveZoneForDistance,
+  getZoneById,
+  MalaysiaZoneId,
+} from '../data/malaysiaZones';
 
 export type ScreenMode = 'age_gate' | 'onboarding' | 'title' | 'playing' | 'paused' | 'gameover';
 export type ModalType = 'none' | 'store' | 'leaderboard' | 'settings';
@@ -50,6 +56,12 @@ interface GameStoreState {
   activeModal: ModalType;
   selectedPowerUps: PowerUpId[];
 
+  // Shared 2D/3D Edition, Authentic Malaysian Locations & Official Alicafé YouTube Soundtrack
+  gameMode: GameMode;
+  selectedZoneId: MalaysiaZoneId;
+  activeZoneId: MalaysiaZoneId;
+  youtubeSongActive: boolean;
+
   // Live Run HUD state
   hearts: number;
   maxHearts: number;
@@ -71,6 +83,11 @@ interface GameStoreState {
   callout: CalloutBanner | null;
   lastRun: LastRunSummary | null;
   liveFps: number;
+
+  // Actions — Mode, Location & Audio
+  setGameMode: (mode: GameMode) => void;
+  setSelectedZone: (zoneId: MalaysiaZoneId) => void;
+  toggleYoutubeSong: () => void;
 
   // Actions — Onboarding & Navigation
   confirmAge18: () => void;
@@ -111,6 +128,20 @@ interface GameStoreState {
   setSnapshotDataUrl: (url: string) => void;
 }
 
+function getInitialGameMode(): GameMode {
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('mode');
+    if (param === '2d' || param === '3d') return param;
+    try {
+      const saved = localStorage.getItem('alicafe_game_mode_v1');
+      if (saved === '2d' || saved === '3d') return saved;
+    } catch {
+      // ignore
+    }
+  }
+  return '3d';
+}
+
 const initialProfile = backendService.loadProfile();
 soundEngine.configure(initialProfile.settings.sfxEnabled, initialProfile.settings.musicEnabled);
 
@@ -127,6 +158,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   screen: determineInitialScreen(initialProfile),
   activeModal: 'none',
   selectedPowerUps: [],
+
+  gameMode: getInitialGameMode(),
+  selectedZoneId: 'klcc_kg_baru',
+  activeZoneId: 'klcc_kg_baru',
+  youtubeSongActive: false,
 
   hearts: 3,
   maxHearts: 3,
@@ -148,6 +184,33 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   callout: null,
   lastRun: null,
   liveFps: 60,
+
+  setGameMode: (mode) => {
+    soundEngine.unlock();
+    soundEngine.playUiClick();
+    try {
+      localStorage.setItem('alicafe_game_mode_v1', mode);
+    } catch {
+      // ignore
+    }
+    set({ gameMode: mode });
+  },
+
+  setSelectedZone: (zoneId) => {
+    soundEngine.unlock();
+    soundEngine.playUiClick();
+    set({ selectedZoneId: zoneId, activeZoneId: zoneId });
+  },
+
+  toggleYoutubeSong: () => {
+    soundEngine.unlock();
+    soundEngine.playUiClick();
+    const next = !get().youtubeSongActive;
+    if (next) {
+      soundEngine.stopMusic();
+    }
+    set({ youtubeSongActive: next });
+  },
 
   confirmAge18: () => {
     soundEngine.unlock();
@@ -306,15 +369,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     resetRuntimeState(hasMulaLaju);
     soundEngine.setAwakeningLevel(hasMulaLaju ? 0.45 : 0.06);
-    if (nextProfile.settings.musicEnabled) {
+    if (nextProfile.settings.musicEnabled && !get().youtubeSongActive) {
       soundEngine.startMusic();
     }
+
+    const startZone = getZoneById(get().selectedZoneId);
 
     set({
       profile: nextProfile,
       selectedPowerUps: [],
       screen: 'playing',
       activeModal: 'none',
+      activeZoneId: startZone.id,
       hearts: hasNyawaPlus ? 4 : 3,
       maxHearts: hasNyawaPlus ? 4 : 3,
       distanceM: 0,
@@ -337,7 +403,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     get().pushCallout(
       'BANGUN! BANGUN! BANGUN!',
-      'Zon 1: Neo-Kampung Pagi — #KuasaKauKaw',
+      `${startZone.name} (${startZone.stateLabel}) — #KuasaKauKaw`,
       'gold'
     );
   },
@@ -350,7 +416,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   resumeRun: () => {
     if (get().screen !== 'paused') return;
-    if (get().profile.settings.musicEnabled) soundEngine.startMusic();
+    if (get().profile.settings.musicEnabled && !get().youtubeSongActive) soundEngine.startMusic();
     set({ screen: 'playing' });
   },
 
@@ -360,6 +426,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       screen: 'title',
       activeModal: 'none',
+      activeZoneId: get().selectedZoneId,
       boss: { active: false, hp: 100, maxHp: 100, dialog: '' },
     });
   },
@@ -399,6 +466,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const nextSpeedStart = Math.max(0, st.speedStartTimer - dt);
     soundEngine.setAwakeningLevel(awakeningLevel);
 
+    const nextZone = getActiveZoneForDistance(st.selectedZoneId, distanceM);
+    const zoneChanged = nextZone.id !== st.activeZoneId;
+
     set({
       distanceM: Math.floor(distanceM),
       score: Math.floor(score),
@@ -407,7 +477,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       magnetTimer: nextMagnet,
       speedStartTimer: nextSpeedStart,
       liveFps: runtimeState.currentFps,
+      activeZoneId: nextZone.id,
     });
+
+    if (zoneChanged) {
+      spawnShockwave(runtimeState.playerX, 0, 28, nextZone.accentHex);
+      st.pushCallout(
+        `LOKASI MALAYSIA: ${nextZone.name.toUpperCase()}`,
+        `${nextZone.stateLabel} • ${nextZone.landmarkName}`,
+        'gold'
+      );
+    }
   },
 
   collectSachet: () => {
@@ -685,7 +765,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       npcsWoken: st.npcsWoken,
       bossesDefeated: st.bossesDefeated,
       durationSec: Math.max(1, Math.round(runtimeState.runTimeSec)),
-      zoneReached: 'Neo-Kampung Pagi',
+      zoneReached: getZoneById(st.activeZoneId).name,
     });
 
     set({

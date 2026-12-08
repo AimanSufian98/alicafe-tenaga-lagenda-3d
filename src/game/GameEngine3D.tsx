@@ -10,6 +10,7 @@ import { runtimeState } from './runtimeState';
 import { useGameStore } from '../store/gameStore';
 import { soundEngine } from './audio/soundEngine';
 import { isMobileDevice } from '../utils/assetUrl';
+import { playerActions } from './playerActions';
 
 /** Showcase orbiting real 3D Alicafé Packshots visible on Title / Onboarding / Store */
 function ShowcasePackshotStage() {
@@ -111,55 +112,7 @@ function DynamicCameraRig() {
   return null;
 }
 
-/** Shared player movement & combat actions callable by both Keyboard and Mobile Touch/Buttons */
-export const playerActions = {
-  moveLeft() {
-    if (useGameStore.getState().screen !== 'playing') return;
-    if (runtimeState.targetLane > 0) {
-      runtimeState.targetLane -= 1;
-      soundEngine.playLane();
-      useGameStore.getState().advanceTutorialIfStep(1);
-    }
-  },
-  moveRight() {
-    if (useGameStore.getState().screen !== 'playing') return;
-    if (runtimeState.targetLane < 2) {
-      runtimeState.targetLane += 1;
-      soundEngine.playLane();
-      useGameStore.getState().advanceTutorialIfStep(1);
-    }
-  },
-  jump() {
-    if (useGameStore.getState().screen !== 'playing') return;
-    if (!runtimeState.isJumping && runtimeState.playerY <= 0.05) {
-      runtimeState.isJumping = true;
-      runtimeState.duckTimer = 0;
-      runtimeState.playerVy = 14.2;
-      soundEngine.playJump();
-      useGameStore.getState().advanceTutorialIfStep(2);
-    }
-  },
-  duck() {
-    if (useGameStore.getState().screen !== 'playing') return;
-    runtimeState.duckTimer = 0.65;
-    if (runtimeState.isJumping) {
-      runtimeState.playerVy = -18; // Fast-fall slam!
-    }
-    soundEngine.playSlide();
-    useGameStore.getState().advanceTutorialIfStep(3);
-  },
-  punch(low = false) {
-    if (useGameStore.getState().screen !== 'playing') return;
-    if (runtimeState.punchTimer > 0.05) return;
-    runtimeState.punchTimer = 0.28;
-    runtimeState.isLowPunch = low || runtimeState.duckTimer > 0;
-    soundEngine.playPunch();
-    useGameStore.getState().advanceTutorialIfStep(4);
-  },
-  kuasa() {
-    useGameStore.getState().triggerKuasaUltimate();
-  },
-};
+export { playerActions };
 
 /** Keeps mobile phones >= 30-60 FPS via adaptive DPR scaling + registers zero-overhead on-demand snapshot capture */
 function MobileFpsGuardian({

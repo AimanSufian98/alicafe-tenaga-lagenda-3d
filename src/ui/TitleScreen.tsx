@@ -13,8 +13,13 @@ import {
   RotateCcw,
   Sparkles,
   X,
+  Music2,
+  MapPin,
+  Box,
+  Layers,
 } from 'lucide-react';
 import { MALAYSIAN_STATES, POWERUP_ITEMS, PowerUpId, STORY_BEATS } from '../data/catalog';
+import { getZoneById, MALAYSIA_ZONES } from '../data/malaysiaZones';
 import { useGameStore } from '../store/gameStore';
 import { PACKSHOT_URLS } from '../game/assets/PackshotModels';
 import { HAS_REMY_KV, REMY_KV_URL } from '../utils/optionalKv';
@@ -32,23 +37,31 @@ const POWERUP_ICONS: Record<PowerUpId, React.ReactNode> = {
 
 export function TitleScreen() {
   const profile = useGameStore((s) => s.profile);
+  const gameMode = useGameStore((s) => s.gameMode);
+  const selectedZoneId = useGameStore((s) => s.selectedZoneId);
+  const youtubeSongActive = useGameStore((s) => s.youtubeSongActive);
   const selectedPowerUps = useGameStore((s) => s.selectedPowerUps);
+
+  const setGameMode = useGameStore((s) => s.setGameMode);
+  const setSelectedZone = useGameStore((s) => s.setSelectedZone);
+  const toggleYoutubeSong = useGameStore((s) => s.toggleYoutubeSong);
   const startRun = useGameStore((s) => s.startRun);
   const openModal = useGameStore((s) => s.openModal);
   const togglePreRunPowerUp = useGameStore((s) => s.togglePreRunPowerUp);
   const [showStory, setShowStory] = useState(false);
 
   const playerState = MALAYSIAN_STATES.find((s) => s.code === profile.stateCode) || MALAYSIAN_STATES[0];
+  const currentZone = getZoneById(selectedZoneId);
   const ownedPowerUps = POWERUP_ITEMS.filter(
     (item) => (profile.consumables[item.id as PowerUpId] || 0) > 0
   );
 
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
-      {/* TOP STACK: Bar + Hero Title Lockup (keeps center viewport completely clear for 3D Remy + Packshots!) */}
-      <div className="space-y-2.5 sm:space-y-3">
+      {/* TOP STACK: Bar + Hero Title + 3D/2D Mode Switcher */}
+      <div className="space-y-2">
         <header className="pointer-events-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="glass-hud rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
               <img
                 src={PACKSHOT_URLS.logo}
@@ -57,22 +70,24 @@ export function TitleScreen() {
               />
               <div className="hidden sm:block leading-tight pr-1">
                 <p className="font-display text-xs font-bold text-amber-300 tracking-wider">
-                  TENAGA LAGENDA 3D
+                  TENAGA LAGENDA {gameMode.toUpperCase()}
                 </p>
-                <p className="text-[10px] text-slate-300">Neo-Malaysia Edition</p>
+                <p className="text-[10px] text-slate-300">
+                  {gameMode === '3d' ? 'Neo-Malaysia 3D' : 'Komik Neo-Batik 2D'}
+                </p>
               </div>
             </div>
 
             <button
               onClick={() => openModal('leaderboard')}
-              className="glass-hud rounded-2xl px-3 py-1.5 flex items-center gap-2 hover:border-amber-400/50 transition cursor-pointer min-w-0"
+              className="glass-hud rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 hover:border-amber-400/50 transition cursor-pointer min-w-0"
             >
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: playerState.color }}
               />
               <div className="text-left min-w-0">
-                <p className="text-xs font-bold text-white truncate max-w-[100px] sm:max-w-[160px]">
+                <p className="text-xs font-bold text-white truncate max-w-[85px] sm:max-w-[150px]">
                   {profile.displayName}
                 </p>
                 <p className="text-[10px] text-amber-300/90 font-semibold leading-none">
@@ -82,18 +97,36 @@ export function TitleScreen() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Official Alicafé YouTube Song Toggle */}
+            <button
+              id="btn-youtube-song"
+              onClick={toggleYoutubeSong}
+              aria-label="Mainkan Lagu Rasmi Alicafé (YouTube)"
+              title="Lagu Rasmi Alicafé — Kuasa Kau, Kaw! (YouTube)"
+              className={`rounded-2xl px-2.5 h-10 flex items-center gap-1.5 text-[11px] font-bold border transition cursor-pointer ${
+                youtubeSongActive
+                  ? 'bg-red-600/90 border-amber-300 text-white shadow-[0_0_14px_rgba(239,68,68,0.45)]'
+                  : 'glass-hud text-amber-200 hover:border-amber-400/50'
+              }`}
+            >
+              <Music2 className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">
+                {youtubeSongActive ? 'LAGU ON' : 'LAGU ALICAFÉ'}
+              </span>
+            </button>
+
             {/* Sachet Wallet */}
             <button
               onClick={() => openModal('store')}
-              className="glass-hud rounded-2xl px-3 py-1.5 flex items-center gap-2 hover:border-amber-400/50 transition cursor-pointer"
+              className="glass-hud rounded-2xl px-2.5 h-10 flex items-center gap-1.5 hover:border-amber-400/50 transition cursor-pointer"
             >
               <img
                 src={PACKSHOT_URLS.sachet}
                 alt="Sachet"
-                className="h-4 w-9 object-contain"
+                className="h-3.5 w-7 object-contain"
               />
-              <span className="font-display font-bold text-sm text-amber-300">
+              <span className="font-display font-bold text-xs sm:text-sm text-amber-300">
                 {profile.sachetBalance.toLocaleString()}
               </span>
             </button>
@@ -109,22 +142,49 @@ export function TitleScreen() {
           </div>
         </header>
 
-        {/* HERO TITLE LOCKUP anchored cleanly below top header */}
+        {/* HERO TITLE LOCKUP + 3D / 2D KOMIK EDITION SWITCHER */}
         <div className="text-center pointer-events-none">
-          <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-amber-300 bg-black/55 px-3 py-0.5 rounded-full border border-amber-400/30 mb-1">
-            ZON 1 • NEO-KAMPUNG PAGI
-          </span>
+          <div className="pointer-events-auto inline-flex items-center p-1 rounded-full glass-hud border-amber-400/35 mb-1.5 gap-1">
+            <button
+              id="btn-mode-3d"
+              onClick={() => setGameMode('3d')}
+              className={`px-3 py-1 rounded-full font-display text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                gameMode === '3d'
+                  ? 'bg-amber-400 text-black shadow'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Box className="w-3.5 h-3.5" /> MOD 3D
+            </button>
+            <button
+              id="btn-mode-2d"
+              onClick={() => setGameMode('2d')}
+              className={`px-3 py-1 rounded-full font-display text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                gameMode === '2d'
+                  ? 'bg-amber-400 text-black shadow'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" /> MOD 2D KOMIK (60 FPS)
+            </button>
+          </div>
+
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)] tracking-wide leading-tight">
-            TENAGA <span className="text-amber-400">LAGENDA</span> 3D
+            TENAGA <span className="text-amber-400">LAGENDA</span>{' '}
+            <span className="text-amber-200">{gameMode === '3d' ? '3D' : '2D'}</span>
           </h1>
-          <p className="text-[11px] sm:text-sm text-amber-100/90 drop-shadow mt-0.5">
-            Bersama Datuk Remy Ishak • <span className="font-bold text-amber-300">#KuasaKauKaw</span>
+          <p className="text-[11px] sm:text-xs text-amber-100/90 drop-shadow mt-0.5 flex items-center justify-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>
+              {currentZone.name} ({currentZone.stateLabel}) •{' '}
+              <strong className="text-amber-300">#KuasaKauKaw</strong>
+            </span>
           </p>
           <div className="pointer-events-auto mt-1.5">
             <PwaInstallButton />
           </div>
 
-          {/* Official Datuk Remy Ishak KV campaign poster card (Desktop right side — zero overlap with center 3D stage) */}
+          {/* Official Datuk Remy Ishak KV campaign poster card (Desktop right side — zero overlap with center stage) */}
           {HAS_REMY_KV && (
             <div className="hidden lg:block fixed right-5 top-1/2 -translate-y-1/2 w-48 xl:w-56 pointer-events-none">
               <div className="rounded-2xl overflow-hidden border-2 border-amber-400/55 shadow-[0_18px_42px_rgba(0,0,0,0.65)] bg-black/70">
@@ -144,8 +204,37 @@ export function TitleScreen() {
         </div>
       </div>
 
-      {/* BOTTOM DOCK: Pre-Run Power-Ups + Main CTA + Navigation */}
+      {/* BOTTOM DOCK: Authentic Malaysian Location Selector + Pre-Run Power-Ups + Main CTA */}
       <div className="pointer-events-auto w-full max-w-xl mx-auto space-y-2">
+        {/* Authentic Malaysian Locations Picker (Applies to BOTH 2D & 3D!) */}
+        <div className="glass-hud rounded-2xl px-2.5 py-1.5">
+          <div className="flex items-center justify-between mb-1 px-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+              <MapPin className="w-3 h-3" /> Lokasi Malaysia (4 Zon)
+            </span>
+            <span className="text-[10px] text-slate-400 truncate max-w-[160px]">
+              {currentZone.landmarkName}
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {MALAYSIA_ZONES.map((z) => {
+              const active = selectedZoneId === z.id;
+              return (
+                <button
+                  key={z.id}
+                  onClick={() => setSelectedZone(z.id)}
+                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold truncate border transition cursor-pointer ${
+                    active
+                      ? 'bg-amber-400 text-black border-amber-200 shadow'
+                      : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                  }`}
+                >
+                  {z.shortName}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         {/* Best Record Strip */}
         {profile.bestScore > 0 && (
           <div className="flex items-center justify-center gap-3 text-[11px] font-semibold text-amber-200/95 bg-black/45 backdrop-blur-sm rounded-full py-1 px-3 w-fit mx-auto border border-white/10">
