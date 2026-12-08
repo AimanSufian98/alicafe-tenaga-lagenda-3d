@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Chakra Petch', 'Outfit', system-ui, sans-serif;
+    --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
+    --alicafe-gold: #f5a623;
+    --alicafe-amber: #ffbe3d;
+    --alicafe-crimson: #d92d20;
+    --lesu-deep: #120821;
+    --lesu-mist: #2d144d;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-body);
+    background-color: #0e071a;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+.glass-panel {
+  background: linear-gradient(155deg, rgba(20, 12, 34, 0.9), rgba(11, 7, 20, 0.94));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 166, 35, 0.24);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 226, 158, 0.14);
+}
+
+.glass-hud {
+  background: rgba(14, 9, 24, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 200, 95, 0.2);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #ffd464 0%, #f59e0b 55%, #d97706 100%);
+  color: #160c02;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-gold:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-crimson {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 60%, #991b1b 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.btn-crimson:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-crimson:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@keyframes pulse-kuasa {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 28px 6px rgba(251, 191, 36, 0.45);
+  }
+}
+
+.animate-kuasa-ready {
+  animation: pulse-kuasa 1.25s ease-in-out infinite;
+}
+
+@keyframes pop-callout {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.75);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.95);
+  }
+}
+
+.animate-callout {
+  animation: pop-callout 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom thin scrollbars inside store & leaderboard modals */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 166, 35, 0.38);
+  border-radius: 999px;
+}
