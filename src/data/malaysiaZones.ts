@@ -57,7 +57,7 @@ export const MALAYSIA_ZONES: MalaysiaZoneConfig[] = [
     id: 'jambatan_penang',
     index: 2,
     name: 'Jambatan Pulau Pinang',
-    shortName: 'Jambatan Penang',
+    shortName: 'P. Pinang',
     stateLabel: 'Pulau Pinang',
     landmarkName: 'Jambatan Pulau Pinang & Menara KOMTAR',
     tagline: 'Pecut merentasi kabel Jambatan Pulau Pinang dengan bayu Selat Melaka!',

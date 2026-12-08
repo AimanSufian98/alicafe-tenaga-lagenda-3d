@@ -66,20 +66,20 @@ export function GameHud() {
        * Zero overlap guaranteed on 390x844 mobile & 1280x720 desktop!
        * ================================================================ */}
       <div className="w-full px-2.5 sm:px-4 pt-2.5 sm:pt-3 space-y-2">
-        {/* ROW 1: Main Top HUD Bar */}
-        <div className="pointer-events-auto flex items-center justify-between gap-2">
+        {/* ROW 1: Main Top HUD Bar (guaranteed fit inside 390px even at 5-digit 2X scores!) */}
+        <div className="pointer-events-auto flex items-center justify-between gap-1 sm:gap-2">
           {/* Left: Brand Badge + Hearts */}
-          <div className="glass-hud rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0">
+          <div className="glass-hud rounded-2xl px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 shrink-0">
             <img
               src={PACKSHOT_URLS.logo}
               alt="Alicafé"
-              className="h-6 sm:h-7 object-contain"
+              className="h-5 sm:h-7 object-contain"
             />
             <div className="flex items-center gap-0.5" aria-label={`Nyawa ${hearts} dari ${maxHearts}`}>
               {Array.from({ length: maxHearts }).map((_, idx) => (
                 <Heart
                   key={idx}
-                  className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform ${
+                  className={`w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 transition-transform ${
                     idx < hearts
                       ? 'text-red-500 fill-red-500 scale-100'
                       : 'text-slate-600 scale-90'
@@ -90,33 +90,58 @@ export function GameHud() {
           </div>
 
           {/* Center: Distance & Score */}
-          <div className="glass-hud rounded-2xl px-3 sm:px-4 py-1 flex items-center gap-3 sm:gap-5">
-            <div className="text-center leading-tight">
-              <p className="text-[9px] uppercase tracking-wider text-slate-400 font-bold">JARAK</p>
-              <p className="font-display text-sm sm:text-base font-bold text-white">{distanceM}m</p>
+          <div className="glass-hud rounded-2xl px-2.5 sm:px-4 py-1 flex items-center gap-2 sm:gap-5 min-w-0">
+            <div className="text-center leading-tight shrink-0">
+              <p className="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 font-bold">
+                JARAK
+              </p>
+              <p className="font-display text-xs sm:text-base font-bold text-white">{distanceM}m</p>
             </div>
-            <div className="h-6 w-px bg-white/15" />
-            <div className="text-center leading-tight">
-              <p className="text-[9px] uppercase tracking-wider text-amber-300 font-bold flex items-center justify-center gap-1">
+            <div className="h-5 w-px bg-white/15 shrink-0" />
+            <div className="text-center leading-tight min-w-0">
+              <p className="text-[8px] sm:text-[9px] uppercase tracking-wider text-amber-300 font-bold flex items-center justify-center gap-0.5">
                 SKOR
                 {legendModeTimer > 0 && (
-                  <span className="px-1 rounded bg-amber-400 text-black text-[8px] font-black">
+                  <span className="px-1 rounded bg-amber-400 text-black text-[7px] sm:text-[8px] font-black">
                     2X
                   </span>
                 )}
               </p>
-              <p className="font-display text-sm sm:text-base font-bold text-amber-300">
+              <p className="font-display text-xs sm:text-base font-bold text-amber-300 truncate">
                 {score.toLocaleString()}
               </p>
             </div>
           </div>
 
-          {/* Right: Run Sachets + Official Song Toggle + Pause */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="glass-hud rounded-2xl px-2 py-1.5 flex items-center gap-1.5">
-              <img src={PACKSHOT_URLS.sachet} alt="Sachet" className="h-3.5 w-6 object-contain" />
+          {/* Right: Run Sachets + Pause */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div className="glass-hud rounded-2xl px-2 py-1.5 flex items-center gap-1">
+              <img src={PACKSHOT_URLS.sachet} alt="Sachet" className="h-3 w-5 sm:h-3.5 sm:w-6 object-contain" />
               <span className="font-display text-xs sm:text-sm font-bold text-amber-300">
                 {runSachets}
+              </span>
+            </div>
+            <button
+              id="btn-pause"
+              onClick={pauseRun}
+              aria-label="Jeda (P)"
+              className="glass-hud w-8 h-8 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white hover:text-amber-300 transition cursor-pointer shrink-0"
+            >
+              <Pause className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* ROW 2: Malaysian Location + Official Song Toggle + Awakening Meter + Live FPS */}
+        <div className="pointer-events-auto flex items-center justify-between gap-1.5 max-w-2xl mx-auto">
+          <div className="flex items-center gap-1 shrink-0">
+            <div className="glass-hud rounded-full px-2 py-1 flex items-center gap-1">
+              <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
+              <span className="text-[9px] font-bold text-amber-200 max-w-[78px] sm:max-w-[140px] truncate">
+                {activeZone.shortName}
+              </span>
+              <span className="text-[8px] font-black px-1 rounded bg-white/10 text-slate-300 uppercase">
+                {gameMode}
               </span>
             </div>
             <button
@@ -124,35 +149,15 @@ export function GameHud() {
               onClick={toggleYoutubeSong}
               aria-label="Lagu Rasmi Alicafé (YouTube)"
               title="Lagu Rasmi Alicafé — Kuasa Kau, Kaw!"
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center border transition cursor-pointer ${
+              className={`h-6 px-2 rounded-full flex items-center gap-1 text-[9px] font-bold border transition cursor-pointer ${
                 youtubeSongActive
                   ? 'bg-red-600/90 border-amber-300 text-white'
                   : 'glass-hud text-amber-200 hover:text-amber-300'
               }`}
             >
-              <Music2 className="w-4 h-4" />
+              <Music2 className="w-3 h-3" />
+              <span className="hidden sm:inline">{youtubeSongActive ? 'ON' : 'LAGU'}</span>
             </button>
-            <button
-              id="btn-pause"
-              onClick={pauseRun}
-              aria-label="Jeda (P)"
-              className="glass-hud w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white hover:text-amber-300 transition cursor-pointer"
-            >
-              <Pause className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* ROW 2: Malaysian Location + Awakening Meter + Live FPS + Active Buff Pills */}
-        <div className="flex items-center justify-between gap-1.5 max-w-2xl mx-auto">
-          <div className="glass-hud rounded-full px-2 py-1 flex items-center gap-1 shrink-0">
-            <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
-            <span className="text-[9px] font-bold text-amber-200 max-w-[82px] sm:max-w-[140px] truncate">
-              {activeZone.shortName}
-            </span>
-            <span className="text-[8px] font-black px-1 rounded bg-white/10 text-slate-300 uppercase">
-              {gameMode}
-            </span>
           </div>
 
           <div className="flex-1 glass-hud rounded-full px-2.5 py-1 flex items-center gap-1.5 min-w-0">

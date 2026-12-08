@@ -173,11 +173,10 @@ export function TitleScreen() {
             TENAGA <span className="text-amber-400">LAGENDA</span>{' '}
             <span className="text-amber-200">{gameMode === '3d' ? '3D' : '2D'}</span>
           </h1>
-          <p className="text-[11px] sm:text-xs text-amber-100/90 drop-shadow mt-0.5 flex items-center justify-center gap-1.5">
+          <p className="text-[11px] sm:text-xs text-amber-100/90 drop-shadow mt-0.5 inline-flex items-center justify-center gap-1 max-w-[92vw] truncate">
             <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>
-              {currentZone.name} ({currentZone.stateLabel}) •{' '}
-              <strong className="text-amber-300">#KuasaKauKaw</strong>
+            <span className="truncate">
+              {currentZone.name} • <strong className="text-amber-300">#KuasaKauKaw</strong>
             </span>
           </p>
           <div className="pointer-events-auto mt-1.5">
